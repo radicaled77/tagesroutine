@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tagesroutine, Einstellungen & QR-Codes</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.15);
+      --club-accent: #f59e0b;
+      --club-accent-dim: rgba(245, 158, 11, 0.15);
+      --border: #334155;
+      --badge-opt: #f59e0b;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 50px;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Pixel-optimierte 3er-Navigation (passt komplett in eine Zeile) */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .nav-tab .tab-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    header {
+      margin-bottom: 14px;
+    }
+
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .current-date {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .day-switcher {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .day-btn {
+      flex: 1;
+      min-width: 40px;
+      padding: 6px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 9px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .add-field-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .add-field-btn:hover,
+    .add-field-btn:active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .time-badge {
+      font-size: 0.75rem;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Task Items */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 18px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 10px 10px 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.45);
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      border: 1px solid transparent;
+    }
+
+    .task-item.fixed-workout-item,
+    .task-item.locked-item {
+      padding-left: 12px;
+    }
+
+    .task-item:hover {
+      background: var(--card-hover);
+    }
+
+    .task-item.today-highlight {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .task-item.completed {
+      opacity: 0.55;
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Schwebendes Element beim Ziehen (Checkliste & QR-Codes) */
+    .dragging-floating {
+      position: fixed !important;
+      z-index: 9999 !important;
+      background: #263349 !important;
+      border: 1.5px solid var(--accent) !important;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
+      opacity: 0.96 !important;
+      pointer-events: none !important;
+      margin: 0 !important;
+      transition: none !important;
+    }
+
+    .drag-placeholder {
+      border: 2px dashed var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+      border-radius: 10px;
+      width: 100%;
+      transition: all 0.1s ease;
+    }
+
+    .drag-handle {
+      color: #64748b;
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 3px 4px;
+      margin-top: 1px;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -1px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .drag-handle:hover,
+    .drag-handle:active,
+    .dragging-floating .drag-handle {
+      color: var(--accent);
+    }
+
+    .task-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--muted);
+      border-radius: 6px;
+      margin-top: 1px;
+      display: grid;
+      place-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .task-item input[type="checkbox"]:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-item input[type="checkbox"]:checked::before {
+      content: "✔";
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .task-content {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .task-text-group {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .task-text {
+      font-size: 0.93rem;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .task-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .delete-item-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #64748b;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+      margin-top: -1px;
+    }
+
+    .delete-item-btn:hover,
+    .delete-item-btn:active {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.25);
+    }
+
+    .task-item.editing {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: var(--accent);
+      padding: 12px;
+      opacity: 1 !important;
+      cursor: default;
+    }
+
+    .edit-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .edit-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .edit-input:focus {
+      border-color: var(--accent);
+    }
+
+    .edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .edit-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .edit-btn.save {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    .badge-opt {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--badge-opt);
+    }
+
+    .badge-today {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .app-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    /* Unterseite: Einstellungen */
+    .planner-intro {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    .planner-section-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 18px 0 10px;
+    }
+
+    .slot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .slot-header {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .settings-label-group {
+      flex: 1;
+    }
+
+    .settings-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .settings-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--muted);
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background-color: #0f172a;
+    }
+
+    .save-feedback {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--accent);
+      min-height: 20px;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* ==========================================================
+       UNTERSEITE 3: QR-CODES (Social Media, Club & App Downloads)
+       ========================================================== */
+    .qr-category-box {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .qr-category-box.club-box {
+      background: rgba(245, 158, 11, 0.05);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .qr-category-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .qr-category-box.club-box .qr-category-header {
+      color: var(--club-accent);
+      border-bottom-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .qr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 16px;
+    }
+
+    .qr-platform-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 11px;
+    }
+
+    .qr-platform-row .drag-handle {
+      margin-top: 0;
+      padding: 6px 4px;
+    }
+
+    .qr-platform-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      min-height: 54px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .qr-platform-btn:active {
+      transform: scale(0.985);
+    }
+
+    .qr-platform-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .qr-platform-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .qr-platform-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .qr-status-tag {
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .qr-status-tag.ready {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .qr-delete-mini-btn {
+      padding: 10px 9px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .qr-delete-mini-btn:hover,
+    .qr-delete-mini-btn:active {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    /* Optische Trennung zwischen den Studio-QR-Codes und "App Downloads" */
+    .qr-apps-separator {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(245, 158, 11, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--club-accent);
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    /* Zweigeteilte App-Karten (Android | iOS) */
+    .qr-split-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .qr-split-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .qr-split-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .qr-split-header .qr-platform-dot {
+      width: 26px;
+      height: 26px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+    }
+
+    .qr-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .qr-split-half {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Feste Höhe (52px), damit die Zeilenhöhe immer identisch bleibt */
+    .qr-os-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+      height: 52px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      min-width: 0;
+    }
+
+    /* Wenn der Einstellungs-Schalter deaktiviert ist: Mittig & größer bei gleicher Höhe */
+    .qr-os-btn.centered-os-btn {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .qr-os-btn:active {
+      transform: scale(0.98);
+    }
+
+    .qr-os-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .qr-os-btn.centered-os-btn .qr-os-title {
+      font-size: 0.98rem;
+      gap: 7px;
+    }
+
+    .qr-os-btn.centered-os-btn .qr-os-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .qr-os-status {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .qr-os-status.ready {
+      color: var(--accent);
+    }
+
+    .qr-add-inline-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    /* VOLLBILD QR-MODAL (Obere 2/3 Bild, unteres 1/3 Plattform + Navigation) */
+    .qr-fullscreen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      background: #000;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .qr-fullscreen-modal.open {
+      display: flex;
+    }
+
+    .qr-modal-top {
+      height: 66.666vh;
+      width: 100%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .qr-modal-top img {
+      object-fit: contain;
+      display: block;
+    }
+
+    .qr-empty-state {
+      text-align: center;
+      color: #1e293b;
+      max-width: 320px;
+      padding: 20px;
+    }
+
+    .qr-empty-state p {
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      color: #475569;
+    }
+
+    .qr-select-file-btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+    }
+
+    .qr-modal-bottom {
+      height: 33.334vh;
+      width: 100%;
+      background: var(--bg);
+      border-top: 4px solid var(--accent);
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .qr-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 420px;
+      gap: 10px;
+    }
+
+    .qr-step-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .qr-step-btn:active {
+      transform: scale(0.93);
+      background: var(--card-hover);
+    }
+
+    .qr-modal-platform-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .qr-modal-platform-badge {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .qr-modal-platform-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .qr-dots {
+      display: flex;
+      gap: 5px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .qr-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .qr-dot.active {
+      width: 16px;
+      border-radius: 99px;
+      background: var(--accent);
+    }
+
+    .qr-swipe-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .qr-modal-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .qr-modal-btn {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .qr-modal-btn.close-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      flex: 1.4;
+    }
+
+    /* Backup-Bereich in den Einstellungen */
+    .backup-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .backup-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .backup-row button.action-btn {
+      padding: 12px 6px;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .backup-card .settings-row .form-select {
+      width: 92px;
+      flex-shrink: 0;
+    }
+
+    .backup-status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.6;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .backup-status b {
+      color: var(--text);
+    }
+
+    .btn-test-banner {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Backup-Banner: schmaler roter Streifen ganz oben, volle Breite, ohne Rundungen */
+    #backupBanner:empty { display: none; }
+    #backupBanner { margin: -14px -14px 12px; }
+
+    .backup-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      background: #c81e3a;
+      color: #fff;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .bb-text { flex: 1; min-width: 0; line-height: 1.25; }
+    .bb-text b { display: block; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bb-text span { display: block; font-size: 0.68rem; color: rgba(255, 255, 255, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bb-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .bb-btns button {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bb-now { border: none; background: #fff; color: #9f1239; }
+    .bb-later { border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; }
+
+    /* Footer Buttons */
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button.action-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button.action-btn.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.action-btn.danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="backupBanner"></div>
+
+  <!-- Pixel-optimierte Navigation: Passt komplett in eine Zeile -->
+  <nav class="nav-tabs">
+    <button type="button" class="nav-tab active" id="tabMainBtn" onclick="window.switchTab && window.switchTab('main')">
+      <span class="tab-icon">📋</span>
+      <span>Checkliste</span>
+    </button>
+    <button type="button" class="nav-tab" id="tabPlanBtn" onclick="window.switchTab && window.switchTab('plan')">
+      <span class="tab-icon">⚙️</span>
+      <span>Einstellungen</span>
+    </button>
+    <button type="button" class="nav-tab" id="tabQrBtn" onclick="window.switchTab && window.switchTab('qr')">
+      <span class="tab-icon">🔳</span>
+      <span>QR-Codes</span>
+    </button>
+  </nav>
+
+  <!-- 1. HAUPTSEITE: TAGES-CHECKLISTE -->
+  <div id="mainView" class="page-view active">
+    <header>
+      <div class="date-row">
+        <h1>Tagesroutine</h1>
+        <div class="current-date" id="dateDisplay"></div>
+      </div>
+      <div class="day-switcher" id="daySwitcher"></div>
+      <div class="progress-container">
+        <div class="progress-header">
+          <span>Tagesfortschritt</span>
+          <span id="progressText">0 / 0 erledigt (0%)</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="app"></main>
+
+    <div class="actions">
+      <button type="button" class="action-btn danger" id="resetBtn">Heutige Haken zurücksetzen</button>
+    </div>
+  </div>
+
+  <!-- 2. UNTERSEITE: EINSTELLUNGEN -->
+  <div id="planView" class="page-view">
+    <header>
+      <h1>Einstellungen</h1>
+      <p class="planner-intro">
+        Lege hier deine 4 Trainingseinheiten der Woche, die einheitliche QR-Code-Größe sowie den Bearbeitungsmodus fest und sichere deine Daten per Backup.
+      </p>
+    </header>
+
+    <h2 class="planner-section-heading">🏋️‍♂️ 4 Trainingseinheiten der Woche</h2>
+    <div id="plannerSlots"></div>
+
+    <!-- Vorletzter Punkt: Gemeinsame QR-Code Größe (Breite & Höhe) in 10er-Schritten von 60 % bis 100 % -->
+    <h2 class="planner-section-heading">🔳 QR-Code Größe</h2>
+    <div class="slot-card">
+      <div class="form-group">
+        <label class="form-label" for="qrSizeSelect">Größe (Breite & Höhe) in %</label>
+        <select class="form-select" id="qrSizeSelect"></select>
+      </div>
+    </div>
+
+    <!-- Schutz-Schalter für Checkliste & QR-Codes -->
+    <h2 class="planner-section-heading">🔒 Checkliste & QR-Codes anpassen</h2>
+    <div class="slot-card">
+      <div class="settings-row">
+        <div class="settings-label-group">
+          <div class="settings-title">Felder & QR-Codes verschieben, erstellen & löschen</div>
+          <div class="settings-sub">
+            Blendet sowohl in der „Checkliste“ als auch bei den „QR-Codes“ gleichzeitig Drag & Drop (⋮⋮), das Hinzufügen (+ Feld / + QR-Code), die Status-Anzeigen (✔ QR / 📂 Wählen) sowie das Löschen (✕) ein oder aus.
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="editModeToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Letzter Punkt: Backup speichern / laden + monatliche Erinnerung -->
+    <h2 class="planner-section-heading">💾 Backup</h2>
+    <div class="slot-card backup-card" id="backupSettings"></div>
+
+    <div class="save-feedback" id="saveFeedback"></div>
+
+    <div class="actions">
+      <button type="button" class="action-btn primary" id="backToMainBtn" onclick="window.switchTab && window.switchTab('main')">✔ Fertig & zur Checkliste</button>
+    </div>
+  </div>
+
+  <!-- 3. UNTERSEITE: QR-CODES -->
+  <div id="qrView" class="page-view">
+    <!-- Bereich 1: Social Media QR-Codes -->
+    <div class="qr-category-box">
+      <div class="qr-category-header">
+        <span>🌐 Social Media QR-Codes</span>
+        <button type="button" class="add-field-btn" id="addSocialQrBtn">+ QR-Code</button>
+      </div>
+      <div class="qr-list" id="qrSocialList" data-qr-group="social"></div>
+    </div>
+
+    <!-- Bereich 2 & 3: Fitnessstudio QR-Codes + App Downloads -->
+    <div class="qr-category-box club-box">
+      <div class="qr-category-header">
+        <span>🏋️‍♂️ Fitnessstudio QR-Codes</span>
+        <button type="button" class="add-field-btn" id="addClubSingleQrBtn">+ QR-Code</button>
+      </div>
+      <div class="qr-list" id="qrClubSingleList" data-qr-group="clubSingles"></div>
+
+      <div class="qr-apps-separator">
+        <span>📲 App Downloads (Android & iOS)</span>
+        <button type="button" class="add-field-btn" id="addClubAppQrBtn">+ QR-Code</button>
+      </div>
+      <div class="qr-list" id="qrClubAppsList" data-qr-group="clubApps"></div>
+    </div>
+
+    <!-- Datei-Wähler für Bilder (inkl. SVG) -->
+    <input type="file" id="qrFileInput" accept="image/*,.svg" style="display: none;">
+  <input type="file" id="backupFileInput" accept=".json,application/json" style="display: none;">
+  </div>
+
+  <!-- VOLLBILD MODAL FÜR QR-CODES (2/3 Oben Bild, 1/3 Unten Plattform + Vor/Zurück + Swipe) -->
+  <div class="qr-fullscreen-modal" id="qrModal">
+    <div class="qr-modal-top" id="qrModalTop"></div>
+    <div class="qr-modal-bottom" id="qrModalBottom">
+      <div class="qr-nav-row">
+        <button type="button" class="qr-step-btn" id="qrPrevBtn" title="Vorheriger QR-Code">◀</button>
+        <div class="qr-modal-platform-info">
+          <span class="qr-modal-platform-badge" id="qrModalBadge">Aktuelle Plattform</span>
+          <div class="qr-modal-platform-title" id="qrModalTitle">WhatsApp</div>
+          <div class="qr-dots" id="qrDots"></div>
+        </div>
+        <button type="button" class="qr-step-btn" id="qrNextBtn" title="Nächster QR-Code">▶</button>
+      </div>
+
+      <div class="qr-swipe-hint">↔ Wischen oder Pfeile nutzen zum Wechseln</div>
+
+      <div class="qr-modal-actions">
+        <button type="button" class="qr-modal-btn" id="qrChangeImgBtn">📂 Bild wählen</button>
+        <button type="button" class="qr-modal-btn close-btn" id="qrCloseModalBtn">✖ Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Abgesicherter Speicher-Wrapper
+    const memoryBackup = {};
+
+    function safeGetJSON(key, fallbackVal) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallbackVal;
+      } catch (e) {
+        return memoryBackup[key] !== undefined ? memoryBackup[key] : fallbackVal;
+      }
+    }
+
+    function safeSetJSON(key, val) {
+      memoryBackup[key] = val;
+      try {
+        window.localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const now = new Date();
+    let selectedDayIndex = now.getDay();
+    const dateKey = now.toISOString().split('T')[0];
+
+    const editModeStorageKey = "routine_edit_mode_v1";
+    let editModeEnabled = safeGetJSON(editModeStorageKey, false);
+
+    // 10er-Schritte von 60 % bis 100 % (Breite & Höhe gemeinsam)
+    const qrSizeOptions = [60, 70, 80, 90, 100];
+    const qrSizeStorageKey = "routine_qr_size_v2";
+    let qrSizePercent = Number(safeGetJSON(qrSizeStorageKey, 70));
+    if (!qrSizeOptions.includes(qrSizePercent)) {
+      qrSizePercent = 70;
+    }
+
+    let editingItemId = null;
+    let addingToSectionIdx = null;
+    let addingQrGroup = null;
+
+    const dayNamesShort = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    const dayNamesFull = {
+      1: "Montag",
+      2: "Dienstag",
+      3: "Mittwoch",
+      4: "Donnerstag",
+      5: "Freitag",
+      6: "Samstag",
+      0: "Sonntag"
+    };
+
+    const durationOptions = [
+      "60 Minuten (3 Sätze pro Übung)",
+      "90 Minuten (4 Sätze pro Übung)"
+    ];
+
+    const splitOptions = [
+      "2er Split – Beine / Brust / Trizeps",
+      "2er Split – Rücken / Schulter / Bizeps"
+    ];
+
+    // Standard-Einträge für die 3 QR-Code-Bereiche (neutral; eigene Einträge kommen per Backup)
+    const defaultQrStructure = {
+      social: [
+        { id: "whatsapp", name: "WhatsApp", category: "Social Media", color: "#25D366", icon: "💬" },
+        { id: "instagram", name: "Instagram", category: "Social Media", color: "#E1306C", icon: "📸" },
+        { id: "tiktok", name: "TikTok", category: "Social Media", color: "#00b4d8", icon: "🎵" },
+        { id: "facebook", name: "Facebook", category: "Social Media", color: "#1877F2", icon: "📘" },
+        { id: "telegram", name: "Telegram", category: "Social Media", color: "#26A5E4", icon: "✈️" }
+      ],
+      clubSingles: [],
+      clubApps: []
+    };
+
+    const qrStructureStorageKey = "routine_qr_structure_v1";
+    let qrStructure = safeGetJSON(qrStructureStorageKey, defaultQrStructure);
+
+    function saveQrStructure() {
+      safeSetJSON(qrStructureStorageKey, qrStructure);
+    }
+
+    function getAllQrPlatforms() {
+      const list = [];
+      (qrStructure.social || []).forEach(item => list.push(item));
+      (qrStructure.clubSingles || []).forEach(item => list.push(item));
+      (qrStructure.clubApps || []).forEach(group => {
+        if (group.android) list.push(group.android);
+        if (group.ios) list.push(group.ios);
+      });
+      return list;
+    }
+
+    const defaultWorkoutConfig = [
+      { day: 1, duration: "60 Minuten (3 Sätze pro Übung)", split: "2er Split – Beine / Brust / Trizeps" },
+      { day: 2, duration: "60 Minuten (3 Sätze pro Übung)", split: "2er Split – Rücken / Schulter / Bizeps" },
+      { day: 4, duration: "60 Minuten (3 Sätze pro Übung)", split: "2er Split – Beine / Brust / Trizeps" },
+      { day: 5, duration: "60 Minuten (3 Sätze pro Übung)", split: "2er Split – Rücken / Schulter / Bizeps" }
+    ];
+
+    const workoutStorageKey = "routine_weekly_workouts_v1";
+    const storageKey = "routine_state_" + dateKey;
+    const workoutChecksStorageKey = "routine_workout_checks_v1";
+    const qrStorageKey = "routine_qr_images_v1";
+    const customSectionsStorageKey = "routine_custom_sections_v1";
+
+    let workoutConfig = safeGetJSON(workoutStorageKey, defaultWorkoutConfig);
+    let checkedState = safeGetJSON(storageKey, {});
+    let workoutCheckedState = safeGetJSON(workoutChecksStorageKey, {});
+    let qrImages = safeGetJSON(qrStorageKey, {});
+
+    // Neutrales Grundgerüst ohne Felder; eigene Abschnitte & Felder kommen per Backup.
+    // Der Abschnitt "training" zeigt zusätzlich die Trainingseinheiten des Tages an.
+    const defaultSectionsData = [
+      { secId: "morgens", title: "Morgens", time: "Morgens", items: [] },
+      { secId: "mittags", title: "Mittags", time: "Mittags", items: [] },
+      { secId: "training", title: "Training", time: "Workout", items: [] },
+      { secId: "abends", title: "Abends", time: "Abends", items: [] }
+    ];
+
+    let sectionsConfig = safeGetJSON(customSectionsStorageKey, defaultSectionsData);
+
+    function saveSectionsConfig() {
+      safeSetJSON(customSectionsStorageKey, sectionsConfig);
+    }
+
+    function showSaveFeedback() {
+      const fb = document.getElementById("saveFeedback");
+      if (!fb) return;
+      fb.textContent = "✔ Einstellungen automatisch gespeichert";
+      setTimeout(() => { fb.textContent = ""; }, 2000);
+    }
+
+    function saveWorkoutConfig() {
+      safeSetJSON(workoutStorageKey, workoutConfig);
+      showSaveFeedback();
+      renderApp();
+    }
+
+    function saveState() {
+      safeSetJSON(storageKey, checkedState);
+      updateProgress();
+    }
+
+    function saveWorkoutCheckedState() {
+      safeSetJSON(workoutChecksStorageKey, workoutCheckedState);
+      updateProgress();
+    }
+
+    function saveQrImages() {
+      safeSetJSON(qrStorageKey, qrImages);
+      renderQRList();
+    }
+
+    function getCombinedSections() {
+      return sectionsConfig.map((sec, secIdx) => {
+        const combinedItems = sec.items.map((it, itemIdx) => ({
+          id: it.id,
+          text: it.text,
+          optional: it.optional,
+          secIdx: secIdx,
+          itemIdx: itemIdx,
+          isWeeklyWorkout: false
+        }));
+
+        if (sec.secId === "training") {
+          workoutConfig.forEach((slot, idx) => {
+            const dayNumber = Number(slot.day);
+            const dayLabel = dayNamesFull[dayNumber] || "Training";
+            combinedItems.push({
+              id: "train_slot_" + idx,
+              text: dayLabel + ": " + slot.duration,
+              sub: slot.split,
+              day: dayNumber,
+              isWeeklyWorkout: true
+            });
+          });
+        }
+
+        return {
+          secIdx: secIdx,
+          secId: sec.secId,
+          title: sec.title,
+          time: sec.time,
+          headerAppLink: sec.headerAppLink,
+          items: combinedItems
+        };
+      });
+    }
+
+    function formatDate(date) {
+      return date.toLocaleDateString('de-DE', {
+        weekday: 'long',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+    }
+
+    function updateProgress() {
+      const routineData = getCombinedSections();
+      let total = 0;
+      let completed = 0;
+
+      routineData.forEach(sec => {
+        sec.items.forEach(item => {
+          total++;
+          const isChecked = item.isWeeklyWorkout
+            ? !!workoutCheckedState[item.id]
+            : !!checkedState[item.id];
+          if (isChecked) completed++;
+        });
+      });
+
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+      document.getElementById('progressText').textContent = completed + " / " + total + " erledigt (" + percent + "%)";
+      document.getElementById('progressBar').style.width = percent + "%";
+    }
+
+    function renderDaySwitcher() {
+      const switcher = document.getElementById('daySwitcher');
+      switcher.innerHTML = '';
+      [1, 2, 3, 4, 5, 6, 0].forEach(dIdx => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-btn ' + (dIdx === selectedDayIndex ? 'active' : '');
+        btn.textContent = dayNamesShort[dIdx];
+        btn.addEventListener('click', () => {
+          selectedDayIndex = dIdx;
+          renderDaySwitcher();
+          renderApp();
+        });
+        switcher.appendChild(btn);
+      });
+    }
+
+    /* =====================================================================
+       UNIVERSAL DRAG & DROP (Checkliste & QR-Codes, wenn editModeEnabled)
+       ===================================================================== */
+    let activeDrag = null;
+
+    function startDrag(rowEl, clientX, clientY, dragScope) {
+      if (!editModeEnabled || activeDrag) return;
+
+      const rect = rowEl.getBoundingClientRect();
+      const placeholder = document.createElement('div');
+      placeholder.className = 'drag-placeholder';
+      placeholder.style.height = rect.height + 'px';
+
+      rowEl.parentNode.insertBefore(placeholder, rowEl);
+
+      rowEl.classList.add('dragging-floating');
+      rowEl.style.width = rect.width + 'px';
+      rowEl.style.left = rect.left + 'px';
+      rowEl.style.top = rect.top + 'px';
+
+      activeDrag = {
+        rowEl: rowEl,
+        placeholder: placeholder,
+        offsetY: clientY - rect.top,
+        scope: dragScope || 'checklist'
+      };
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!activeDrag) return;
+
+      activeDrag.rowEl.style.top = (clientY - activeDrag.offsetY) + 'px';
+
+      if (clientY < 80) {
+        window.scrollBy(0, -10);
+      } else if (clientY > window.innerHeight - 80) {
+        window.scrollBy(0, 10);
+      }
+
+      const elemBelow = document.elementFromPoint(clientX, clientY);
+      if (!elemBelow) return;
+
+      if (activeDrag.scope === 'checklist') {
+        const targetRow = elemBelow.closest('.task-item:not(.dragging-floating):not(.editing):not(.fixed-workout-item)');
+        if (targetRow && targetRow.parentNode) {
+          const rect = targetRow.getBoundingClientRect();
+          const isAfter = clientY > rect.top + rect.height / 2;
+          targetRow.parentNode.insertBefore(
+            activeDrag.placeholder,
+            isAfter ? targetRow.nextSibling : targetRow
+          );
+          return;
+        }
+
+        const fixedWorkoutRow = elemBelow.closest('.task-item.fixed-workout-item');
+        if (fixedWorkoutRow && fixedWorkoutRow.parentNode) {
+          const firstFixed = fixedWorkoutRow.parentNode.querySelector('.task-item.fixed-workout-item');
+          if (firstFixed) {
+            fixedWorkoutRow.parentNode.insertBefore(activeDrag.placeholder, firstFixed);
+            return;
+          }
+        }
+
+        const targetSection = elemBelow.closest('.section');
+        if (targetSection) {
+          const listEl = targetSection.querySelector('.task-list');
+          if (listEl && !listEl.contains(activeDrag.placeholder)) {
+            const firstFixed = listEl.querySelector('.task-item.fixed-workout-item');
+            if (firstFixed) {
+              listEl.insertBefore(activeDrag.placeholder, firstFixed);
+            } else {
+              listEl.appendChild(activeDrag.placeholder);
+            }
+          }
+        }
+      } else if (activeDrag.scope === 'qrSingle') {
+        const targetRow = elemBelow.closest('.qr-single-draggable:not(.dragging-floating)');
+        if (targetRow && targetRow.parentNode) {
+          const rect = targetRow.getBoundingClientRect();
+          const isAfter = clientY > rect.top + rect.height / 2;
+          targetRow.parentNode.insertBefore(
+            activeDrag.placeholder,
+            isAfter ? targetRow.nextSibling : targetRow
+          );
+          return;
+        }
+
+        const targetList = elemBelow.closest('#qrSocialList, #qrClubSingleList');
+        if (targetList && !targetList.contains(activeDrag.placeholder)) {
+          targetList.appendChild(activeDrag.placeholder);
+        }
+      } else if (activeDrag.scope === 'qrApp') {
+        const targetCard = elemBelow.closest('.qr-app-draggable:not(.dragging-floating)');
+        if (targetCard && targetCard.parentNode) {
+          const rect = targetCard.getBoundingClientRect();
+          const isAfter = clientY > rect.top + rect.height / 2;
+          targetCard.parentNode.insertBefore(
+            activeDrag.placeholder,
+            isAfter ? targetCard.nextSibling : targetCard
+          );
+          return;
+        }
+
+        const targetList = elemBelow.closest('#qrClubAppsList');
+        if (targetList && !targetList.contains(activeDrag.placeholder)) {
+          targetList.appendChild(activeDrag.placeholder);
+        }
+      }
+    }
+
+    function endDrag() {
+      if (!activeDrag) return;
+
+      const { rowEl, placeholder, scope } = activeDrag;
+      activeDrag = null;
+
+      if (placeholder && placeholder.parentNode) {
+        placeholder.parentNode.insertBefore(rowEl, placeholder);
+        placeholder.remove();
+      }
+
+      rowEl.classList.remove('dragging-floating');
+      rowEl.style.width = '';
+      rowEl.style.left = '';
+      rowEl.style.top = '';
+
+      if (scope === 'checklist') {
+        syncOrderFromDOM();
+      } else {
+        syncQrOrderFromDOM();
+      }
+    }
+
+    document.addEventListener('touchmove', (e) => {
+      if (!activeDrag) return;
+      e.preventDefault();
+      const touch = e.touches[0];
+      if (touch) {
+        moveDrag(touch.clientX, touch.clientY);
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', () => {
+      if (activeDrag) endDrag();
+    });
+
+    document.addEventListener('touchcancel', () => {
+      if (activeDrag) endDrag();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!activeDrag) return;
+      e.preventDefault();
+      moveDrag(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (activeDrag) endDrag();
+    });
+
+    function attachDragHandleEvents(handleEl, rowEl, dragScope) {
+      handleEl.addEventListener('touchstart', (e) => {
+        if (!editModeEnabled || e.touches.length !== 1) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const touch = e.touches[0];
+        startDrag(rowEl, touch.clientX, touch.clientY, dragScope);
+      }, { passive: false });
+
+      handleEl.addEventListener('mousedown', (e) => {
+        if (!editModeEnabled || e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        startDrag(rowEl, e.clientX, e.clientY, dragScope);
+      });
+
+      handleEl.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
+    function syncOrderFromDOM() {
+      const itemMap = {};
+      sectionsConfig.forEach(sec => {
+        sec.items.forEach(it => {
+          itemMap[it.id] = it;
+        });
+      });
+
+      const sectionEls = document.querySelectorAll('#app .section');
+      sectionEls.forEach(secEl => {
+        const sIdx = Number(secEl.dataset.secIdx);
+        const newItems = [];
+        secEl.querySelectorAll('.task-item[data-item-id]').forEach(rowEl => {
+          const id = rowEl.dataset.itemId;
+          if (itemMap[id]) {
+            newItems.push(itemMap[id]);
+          }
+        });
+        sectionsConfig[sIdx].items = newItems;
+      });
+
+      saveSectionsConfig();
+      renderApp();
+    }
+
+    function syncQrOrderFromDOM() {
+      const singleMap = {};
+      (qrStructure.social || []).forEach(it => { singleMap[it.id] = it; });
+      (qrStructure.clubSingles || []).forEach(it => { singleMap[it.id] = it; });
+
+      const appMap = {};
+      (qrStructure.clubApps || []).forEach(gr => { appMap[gr.groupId] = gr; });
+
+      const newSocial = [];
+      document.querySelectorAll('#qrSocialList .qr-single-draggable[data-qr-id]').forEach(el => {
+        const item = singleMap[el.dataset.qrId];
+        if (item) {
+          item.category = "Social Media";
+          newSocial.push(item);
+        }
+      });
+
+      const newClubSingles = [];
+      document.querySelectorAll('#qrClubSingleList .qr-single-draggable[data-qr-id]').forEach(el => {
+        const item = singleMap[el.dataset.qrId];
+        if (item) {
+          item.category = "Fitnessstudio";
+          newClubSingles.push(item);
+        }
+      });
+
+      const newClubApps = [];
+      document.querySelectorAll('#qrClubAppsList .qr-app-draggable[data-group-id]').forEach(el => {
+        const grp = appMap[el.dataset.groupId];
+        if (grp) {
+          newClubApps.push(grp);
+        }
+      });
+
+      qrStructure.social = newSocial;
+      qrStructure.clubSingles = newClubSingles;
+      qrStructure.clubApps = newClubApps;
+
+      saveQrStructure();
+      renderQRList();
+    }
+
+    function renderApp() {
+      document.getElementById('dateDisplay').textContent = formatDate(now);
+      const editToggleEl = document.getElementById('editModeToggle');
+      if (editToggleEl) editToggleEl.checked = editModeEnabled;
+
+      const app = document.getElementById('app');
+      app.innerHTML = '';
+
+      const routineData = getCombinedSections();
+
+      routineData.forEach(section => {
+        const secIdx = section.secIdx;
+        const secEl = document.createElement('section');
+        secEl.className = 'section';
+        secEl.dataset.secIdx = secIdx;
+
+        let headerAppLinkHtml = '';
+        if (section.headerAppLink) {
+          headerAppLinkHtml =
+            '<a href="' + section.headerAppLink.url + '" class="app-link-btn">' +
+              section.headerAppLink.label +
+            '</a>';
+        }
+
+        const addFieldBtnHtml = editModeEnabled
+          ? '<button type="button" class="add-field-btn" data-sec="' + secIdx + '" title="Neuen Eintrag hinzufügen">+ Feld</button>'
+          : '';
+
+        secEl.innerHTML =
+          '<div class="section-title">' +
+            '<span>' + escapeHtml(section.title) + '</span>' +
+            '<div class="section-title-right">' +
+              addFieldBtnHtml +
+              headerAppLinkHtml +
+              '<span class="time-badge">' + escapeHtml(section.time) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="task-list"></div>';
+
+        const addBtn = secEl.querySelector('.add-field-btn');
+        if (addBtn) {
+          addBtn.addEventListener('click', () => {
+            editingItemId = null;
+            addingToSectionIdx = secIdx;
+            renderApp();
+          });
+        }
+
+        const listEl = secEl.querySelector('.task-list');
+
+        section.items.forEach(item => {
+          const isChecked = item.isWeeklyWorkout
+            ? !!workoutCheckedState[item.id]
+            : !!checkedState[item.id];
+          const isTodayWorkout = item.day === selectedDayIndex;
+          const canEditThisItem = editModeEnabled && !item.isWeeklyWorkout;
+
+          if (canEditThisItem && editingItemId === item.id) {
+            const editRow = document.createElement('div');
+            editRow.className = 'task-item editing';
+            editRow.dataset.itemId = item.id;
+            editRow.innerHTML =
+              '<div class="edit-form">' +
+                '<input type="text" class="edit-input" value="' + escapeHtml(item.text) + '" placeholder="Bezeichnung eingeben...">' +
+                '<div class="edit-actions">' +
+                  '<button type="button" class="edit-btn cancel">Abbrechen</button>' +
+                  '<button type="button" class="edit-btn save">Speichern</button>' +
+                '</div>' +
+              '</div>';
+
+            const inp = editRow.querySelector('.edit-input');
+
+            editRow.querySelector('.edit-btn.cancel').addEventListener('click', () => {
+              editingItemId = null;
+              renderApp();
+            });
+
+            editRow.querySelector('.edit-btn.save').addEventListener('click', () => {
+              const newName = inp.value.trim();
+              if (newName) {
+                sectionsConfig[secIdx].items[item.itemIdx].text = newName;
+                saveSectionsConfig();
+              }
+              editingItemId = null;
+              renderApp();
+            });
+
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') editRow.querySelector('.edit-btn.save').click();
+              if (e.key === 'Escape') editRow.querySelector('.edit-btn.cancel').click();
+            });
+
+            listEl.appendChild(editRow);
+            setTimeout(() => inp.focus(), 20);
+            return;
+          }
+
+          const row = document.createElement('div');
+          row.className = 'task-item ' +
+            (isChecked ? 'completed ' : '') +
+            (isTodayWorkout ? 'today-highlight ' : '') +
+            (item.isWeeklyWorkout ? 'fixed-workout-item ' : '') +
+            (!canEditThisItem ? 'locked-item' : '');
+
+          if (!item.isWeeklyWorkout) {
+            row.dataset.itemId = item.id;
+          }
+
+          let badges = '';
+          if (item.optional) badges += '<span class="badge badge-opt">manchmal</span>';
+          if (isTodayWorkout) badges += '<span class="badge badge-today">Heute dran</span>';
+
+          const dragHandleHtml = canEditThisItem
+            ? '<div class="drag-handle" title="Gedrückt halten & ziehen">⋮⋮</div>'
+            : '';
+
+          const deleteBtnHtml = canEditThisItem
+            ? '<button type="button" class="delete-item-btn" title="Eintrag löschen">✕</button>'
+            : '';
+
+          row.innerHTML =
+            dragHandleHtml +
+            '<input type="checkbox" data-id="' + item.id + '" ' + (isChecked ? 'checked' : '') + '>' +
+            '<div class="task-content" title="' + (canEditThisItem ? 'Antippen zum Umbenennen' : 'Antippen zum Abhaken') + '">' +
+              '<div class="task-text-group">' +
+                '<div class="task-text">' + escapeHtml(item.text) + ' ' + badges + '</div>' +
+                (item.sub ? '<div class="task-sub">' + escapeHtml(item.sub) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            deleteBtnHtml;
+
+          const checkbox = row.querySelector('input[type="checkbox"]');
+          checkbox.addEventListener('change', (e) => {
+            if (item.isWeeklyWorkout) {
+              workoutCheckedState[item.id] = e.target.checked;
+              row.classList.toggle('completed', e.target.checked);
+              saveWorkoutCheckedState();
+            } else {
+              checkedState[item.id] = e.target.checked;
+              row.classList.toggle('completed', e.target.checked);
+              saveState();
+            }
+          });
+
+          const contentArea = row.querySelector('.task-content');
+          contentArea.addEventListener('click', () => {
+            if (canEditThisItem) {
+              addingToSectionIdx = null;
+              editingItemId = item.id;
+              renderApp();
+            } else {
+              checkbox.checked = !checkbox.checked;
+              if (item.isWeeklyWorkout) {
+                workoutCheckedState[item.id] = checkbox.checked;
+                row.classList.toggle('completed', checkbox.checked);
+                saveWorkoutCheckedState();
+              } else {
+                checkedState[item.id] = checkbox.checked;
+                row.classList.toggle('completed', checkbox.checked);
+                saveState();
+              }
+            }
+          });
+
+          if (canEditThisItem) {
+            const dragHandle = row.querySelector('.drag-handle');
+            attachDragHandleEvents(dragHandle, row, 'checklist');
+
+            const delBtn = row.querySelector('.delete-item-btn');
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (confirm('Möchtest du den Eintrag „' + item.text + '“ wirklich löschen?')) {
+                delete checkedState[item.id];
+                sectionsConfig[secIdx].items.splice(item.itemIdx, 1);
+                saveSectionsConfig();
+                saveState();
+                renderApp();
+              }
+            });
+          }
+
+          listEl.appendChild(row);
+        });
+
+        if (editModeEnabled && addingToSectionIdx === secIdx) {
+          const addRow = document.createElement('div');
+          addRow.className = 'task-item editing';
+          addRow.innerHTML =
+            '<div class="edit-form">' +
+              '<input type="text" class="edit-input" placeholder="Neuen Eintrag eingeben...">' +
+              '<div class="edit-actions">' +
+                '<button type="button" class="edit-btn cancel">Abbrechen</button>' +
+                '<button type="button" class="edit-btn save">Speichern</button>' +
+              '</div>' +
+            '</div>';
+
+          const inp = addRow.querySelector('.edit-input');
+
+          addRow.querySelector('.edit-btn.cancel').addEventListener('click', () => {
+            addingToSectionIdx = null;
+            renderApp();
+          });
+
+          addRow.querySelector('.edit-btn.save').addEventListener('click', () => {
+            const newText = inp.value.trim();
+            if (newText) {
+              sectionsConfig[secIdx].items.push({
+                id: "custom_" + Date.now(),
+                text: newText
+              });
+              saveSectionsConfig();
+            }
+            addingToSectionIdx = null;
+            renderApp();
+          });
+
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addRow.querySelector('.edit-btn.save').click();
+            if (e.key === 'Escape') addRow.querySelector('.edit-btn.cancel').click();
+          });
+
+          const firstFixed = listEl.querySelector('.task-item.fixed-workout-item');
+          if (firstFixed) {
+            listEl.insertBefore(addRow, firstFixed);
+          } else {
+            listEl.appendChild(addRow);
+          }
+          setTimeout(() => inp.focus(), 20);
+        }
+
+        app.appendChild(secEl);
+      });
+
+      updateProgress();
+    }
+
+    function renderQrSizeSelector() {
+      const sizeSel = document.getElementById('qrSizeSelect');
+      if (!sizeSel) return;
+
+      sizeSel.innerHTML = qrSizeOptions.map(val =>
+        '<option value="' + val + '" ' + (qrSizePercent === val ? 'selected' : '') + '>' + val + ' %</option>'
+      ).join('');
+    }
+
+    function renderPlanner() {
+      const editToggleEl = document.getElementById('editModeToggle');
+      if (editToggleEl) editToggleEl.checked = editModeEnabled;
+
+      renderQrSizeSelector();
+      renderBackupSettings();
+
+      const container = document.getElementById('plannerSlots');
+      container.innerHTML = '';
+
+      const orderedDays = [1, 2, 3, 4, 5, 6, 0];
+
+      workoutConfig.forEach((slot, index) => {
+        const card = document.createElement('div');
+        card.className = 'slot-card';
+
+        const dayOptionsHtml = orderedDays.map(d =>
+          '<option value="' + d + '" ' + (Number(slot.day) === d ? 'selected' : '') + '>' + dayNamesFull[d] + '</option>'
+        ).join('');
+
+        const durationOptionsHtml = durationOptions.map(dur =>
+          '<option value="' + dur + '" ' + (slot.duration === dur ? 'selected' : '') + '>' + dur + '</option>'
+        ).join('');
+
+        const splitOptionsHtml = splitOptions.map(sp =>
+          '<option value="' + sp + '" ' + (slot.split === sp ? 'selected' : '') + '>' + sp + '</option>'
+        ).join('');
+
+        card.innerHTML =
+          '<div class="slot-header">' +
+            '<span>Trainingseinheit ' + (index + 1) + '</span>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">Wochentag</label>' +
+            '<select class="form-select" data-slot="' + index + '" data-field="day">' +
+              dayOptionsHtml +
+            '</select>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">Dauer & Sätze</label>' +
+            '<select class="form-select" data-slot="' + index + '" data-field="duration">' +
+              durationOptionsHtml +
+            '</select>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">Trainingsplan (Split)</label>' +
+            '<select class="form-select" data-slot="' + index + '" data-field="split">' +
+              splitOptionsHtml +
+            '</select>' +
+          '</div>';
+
+        card.querySelectorAll('select').forEach(selectEl => {
+          selectEl.addEventListener('change', (e) => {
+            const slotIdx = Number(e.target.dataset.slot);
+            const field = e.target.dataset.field;
+            workoutConfig[slotIdx][field] = field === 'day' ? Number(e.target.value) : e.target.value;
+            saveWorkoutConfig();
+          });
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    // Event-Listener für die gemeinsame QR-Code-Größe (60 % bis 100 %)
+    document.getElementById('qrSizeSelect').addEventListener('change', (e) => {
+      qrSizePercent = Number(e.target.value);
+      safeSetJSON(qrSizeStorageKey, qrSizePercent);
+      showSaveFeedback();
+    });
+
+    // Gemeinsamer Schalter für Checkliste UND QR-Codes
+    document.getElementById('editModeToggle').addEventListener('change', (e) => {
+      editModeEnabled = e.target.checked;
+      safeSetJSON(editModeStorageKey, editModeEnabled);
+      editingItemId = null;
+      addingToSectionIdx = null;
+      addingQrGroup = null;
+      showSaveFeedback();
+      renderApp();
+      renderQRList();
+    });
+
+    /* =====================================================================
+       QR-CODES BEREICH (Ohne extra 📂-Knopf; Status nur bei editModeEnabled)
+       ===================================================================== */
+    let activePlatformId = null;
+
+    function createSingleQrRowElement(item, groupKey, itemIdx) {
+      const hasImg = !!qrImages[item.id];
+      const row = document.createElement("div");
+      row.className = "qr-platform-row qr-single-draggable";
+      row.dataset.qrId = item.id;
+
+      const dragHandleHtml = editModeEnabled
+        ? '<div class="drag-handle" title="Gedrückt halten & ziehen">⋮⋮</div>'
+        : '';
+
+      const statusTagHtml = editModeEnabled
+        ? '<span class="qr-status-tag ' + (hasImg ? 'ready' : '') + '">' +
+            (hasImg ? '✔ QR' : '📂 Wählen') +
+          '</span>'
+        : '';
+
+      const deleteBtnHtml = editModeEnabled
+        ? '<button type="button" class="qr-delete-mini-btn" title="QR-Code löschen">✕</button>'
+        : '';
+
+      row.innerHTML =
+        dragHandleHtml +
+        '<button type="button" class="qr-platform-btn" data-id="' + item.id + '">' +
+          '<div class="qr-platform-left">' +
+            '<div class="qr-platform-dot" style="background: ' + item.color + ';">' + item.icon + '</div>' +
+            '<span class="qr-platform-name">' + escapeHtml(item.name) + '</span>' +
+          '</div>' +
+          statusTagHtml +
+        '</button>' +
+        deleteBtnHtml;
+
+      row.querySelector(".qr-platform-btn").addEventListener("click", () => {
+        openQRModal(item.id);
+      });
+
+      if (editModeEnabled) {
+        const dragHandle = row.querySelector(".drag-handle");
+        if (dragHandle) {
+          attachDragHandleEvents(dragHandle, row, 'qrSingle');
+        }
+
+        const delBtn = row.querySelector(".qr-delete-mini-btn");
+        if (delBtn) {
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (confirm('Möchtest du den QR-Code „' + item.name + '“ wirklich löschen?')) {
+              delete qrImages[item.id];
+              qrStructure[groupKey].splice(itemIdx, 1);
+              saveQrStructure();
+              saveQrImages();
+            }
+          });
+        }
+      }
+
+      return row;
+    }
+
+    function createSplitQrCardElement(group, itemIdx) {
+      const hasAndroid = !!qrImages[group.android.id];
+      const hasIos = !!qrImages[group.ios.id];
+
+      const card = document.createElement("div");
+      card.className = "qr-split-card qr-app-draggable";
+      card.dataset.groupId = group.groupId;
+
+      const dragHandleHtml = editModeEnabled
+        ? '<div class="drag-handle" title="Gedrückt halten & ziehen">⋮⋮</div>'
+        : '';
+
+      const deleteBtnHtml = editModeEnabled
+        ? '<button type="button" class="delete-item-btn" title="App löschen">✕</button>'
+        : '';
+
+      const androidStatusHtml = editModeEnabled
+        ? '<span class="qr-os-status ' + (hasAndroid ? 'ready' : '') + '">' +
+            (hasAndroid ? '✔ QR bereit' : '📂 Wählen') +
+          '</span>'
+        : '';
+
+      const iosStatusHtml = editModeEnabled
+        ? '<span class="qr-os-status ' + (hasIos ? 'ready' : '') + '">' +
+            (hasIos ? '✔ QR bereit' : '📂 Wählen') +
+          '</span>'
+        : '';
+
+      const osBtnClass = 'qr-os-btn' + (!editModeEnabled ? ' centered-os-btn' : '');
+
+      card.innerHTML =
+        '<div class="qr-split-header">' +
+          '<div class="qr-split-header-left">' +
+            dragHandleHtml +
+            '<div class="qr-platform-dot" style="background: ' + group.color + ';">' + group.icon + '</div>' +
+            '<span>' + escapeHtml(group.title) + '</span>' +
+          '</div>' +
+          deleteBtnHtml +
+        '</div>' +
+        '<div class="qr-split-grid">' +
+          '<div class="qr-split-half">' +
+            '<button type="button" class="' + osBtnClass + '" data-open="' + group.android.id + '">' +
+              '<span class="qr-os-title"><span class="qr-os-icon">🤖</span><span>Android</span></span>' +
+              androidStatusHtml +
+            '</button>' +
+          '</div>' +
+          '<div class="qr-split-half">' +
+            '<button type="button" class="' + osBtnClass + '" data-open="' + group.ios.id + '">' +
+              '<span class="qr-os-title"><span class="qr-os-icon">🍎</span><span>iOS</span></span>' +
+              iosStatusHtml +
+            '</button>' +
+          '</div>' +
+        '</div>';
+
+      card.querySelectorAll("[data-open]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openQRModal(btn.dataset.open);
+        });
+      });
+
+      if (editModeEnabled) {
+        const dragHandle = card.querySelector(".drag-handle");
+        if (dragHandle) {
+          attachDragHandleEvents(dragHandle, card, 'qrApp');
+        }
+
+        const delBtn = card.querySelector(".delete-item-btn");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => {
+            if (confirm('Möchtest du „' + group.title + '“ (Android & iOS) wirklich löschen?')) {
+              delete qrImages[group.android.id];
+              delete qrImages[group.ios.id];
+              qrStructure.clubApps.splice(itemIdx, 1);
+              saveQrStructure();
+              saveQrImages();
+            }
+          });
+        }
+      }
+
+      return card;
+    }
+
+    function createQrAddForm(placeholderText, onSaveCallback) {
+      const box = document.createElement("div");
+      box.className = "qr-add-inline-box";
+      box.innerHTML =
+        '<div class="edit-form">' +
+          '<input type="text" class="edit-input" placeholder="' + escapeHtml(placeholderText) + '">' +
+          '<div class="edit-actions">' +
+            '<button type="button" class="edit-btn cancel">Abbrechen</button>' +
+            '<button type="button" class="edit-btn save">Speichern</button>' +
+          '</div>' +
+        '</div>';
+
+      const inp = box.querySelector(".edit-input");
+
+      box.querySelector(".edit-btn.cancel").addEventListener("click", () => {
+        addingQrGroup = null;
+        renderQRList();
+      });
+
+      box.querySelector(".edit-btn.save").addEventListener("click", () => {
+        const val = inp.value.trim();
+        if (val) {
+          onSaveCallback(val);
+          saveQrStructure();
+        }
+        addingQrGroup = null;
+        renderQRList();
+      });
+
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") box.querySelector(".edit-btn.save").click();
+        if (e.key === "Escape") box.querySelector(".edit-btn.cancel").click();
+      });
+
+      setTimeout(() => inp.focus(), 20);
+      return box;
+    }
+
+    function renderQRList() {
+      const socialList = document.getElementById("qrSocialList");
+      const clubSingleList = document.getElementById("qrClubSingleList");
+      const clubAppsList = document.getElementById("qrClubAppsList");
+
+      const addSocialBtn = document.getElementById("addSocialQrBtn");
+      const addClubSingleBtn = document.getElementById("addClubSingleQrBtn");
+      const addClubAppBtn = document.getElementById("addClubAppQrBtn");
+      if (addSocialBtn) addSocialBtn.style.display = editModeEnabled ? "inline-flex" : "none";
+      if (addClubSingleBtn) addClubSingleBtn.style.display = editModeEnabled ? "inline-flex" : "none";
+      if (addClubAppBtn) addClubAppBtn.style.display = editModeEnabled ? "inline-flex" : "none";
+
+      socialList.innerHTML = "";
+      clubSingleList.innerHTML = "";
+      clubAppsList.innerHTML = "";
+
+      (qrStructure.social || []).forEach((item, idx) => {
+        socialList.appendChild(createSingleQrRowElement(item, "social", idx));
+      });
+      if (editModeEnabled && addingQrGroup === "social") {
+        socialList.appendChild(createQrAddForm("Neue Social-Media-Plattform eingeben...", (name) => {
+          qrStructure.social.push({
+            id: "social_custom_" + Date.now(),
+            name: name,
+            category: "Social Media",
+            color: "#10b981",
+            icon: "🔗"
+          });
+        }));
+      }
+
+      (qrStructure.clubSingles || []).forEach((item, idx) => {
+        clubSingleList.appendChild(createSingleQrRowElement(item, "clubSingles", idx));
+      });
+      if (editModeEnabled && addingQrGroup === "clubSingle") {
+        clubSingleList.appendChild(createQrAddForm("Neuen Fitnessstudio QR-Code eingeben...", (name) => {
+          qrStructure.clubSingles.push({
+            id: "club_custom_" + Date.now(),
+            name: name,
+            category: "Fitnessstudio",
+            color: "#f59e0b",
+            icon: "🏷️"
+          });
+        }));
+      }
+
+      (qrStructure.clubApps || []).forEach((group, idx) => {
+        clubAppsList.appendChild(createSplitQrCardElement(group, idx));
+      });
+      if (editModeEnabled && addingQrGroup === "clubApp") {
+        clubAppsList.appendChild(createQrAddForm("Neue App (Android & iOS) eingeben...", (appName) => {
+          const stamp = Date.now();
+          qrStructure.clubApps.push({
+            groupId: "app_custom_" + stamp,
+            title: appName,
+            icon: "📲",
+            color: "#3b82f6",
+            android: {
+              id: "app_android_" + stamp,
+              name: appName + " (Android)",
+              category: appName,
+              color: "#3ddc84",
+              icon: "🤖"
+            },
+            ios: {
+              id: "app_ios_" + stamp,
+              name: appName + " (iOS)",
+              category: appName,
+              color: "#94a3b8",
+              icon: "🍎"
+            }
+          });
+        }));
+      }
+    }
+
+    document.getElementById("addSocialQrBtn").addEventListener("click", () => {
+      if (!editModeEnabled) return;
+      addingQrGroup = "social";
+      renderQRList();
+    });
+
+    document.getElementById("addClubSingleQrBtn").addEventListener("click", () => {
+      if (!editModeEnabled) return;
+      addingQrGroup = "clubSingle";
+      renderQRList();
+    });
+
+    document.getElementById("addClubAppQrBtn").addEventListener("click", () => {
+      if (!editModeEnabled) return;
+      addingQrGroup = "clubApp";
+      renderQRList();
+    });
+
+    function triggerFileSelect(platformId) {
+      activePlatformId = platformId;
+      const input = document.getElementById("qrFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    document.getElementById("qrFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !activePlatformId) return;
+
+      const isSvg = file.type === "image/svg+xml" || (file.name && file.name.toLowerCase().endsWith(".svg"));
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (isSvg) {
+          qrImages[activePlatformId] = ev.target.result;
+          saveQrImages();
+          openQRModal(activePlatformId);
+          return;
+        }
+
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          let w = img.width || 600;
+          let h = img.height || 600;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          qrImages[activePlatformId] = canvas.toDataURL('image/jpeg', 0.92);
+          saveQrImages();
+          openQRModal(activePlatformId);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openQRModal(platformId) {
+      activePlatformId = platformId;
+      const allQrPlatforms = getAllQrPlatforms();
+      const currentIdx = allQrPlatforms.findIndex(p => p.id === platformId);
+      const platform = allQrPlatforms[currentIdx];
+      if (!platform) return;
+
+      const modal = document.getElementById("qrModal");
+      const topEl = document.getElementById("qrModalTop");
+      const bottomEl = document.getElementById("qrModalBottom");
+      const badgeEl = document.getElementById("qrModalBadge");
+      const titleEl = document.getElementById("qrModalTitle");
+      const dotsEl = document.getElementById("qrDots");
+
+      const imgData = qrImages[platformId];
+
+      bottomEl.style.borderTopColor = platform.color;
+      badgeEl.textContent = platform.category || "Aktuelle Plattform";
+      titleEl.innerHTML = '<span>' + platform.icon + '</span> <span>' + escapeHtml(platform.name) + '</span>';
+
+      dotsEl.innerHTML = allQrPlatforms.map((p, idx) =>
+        '<span class="qr-dot ' + (idx === currentIdx ? 'active' : '') + '" style="' + (idx === currentIdx ? 'background:' + platform.color : '') + '"></span>'
+      ).join('');
+
+      const sizePct = Number(qrSizePercent) || 70;
+
+      if (imgData) {
+        topEl.innerHTML =
+          '<img src="' + imgData + '" alt="QR-Code ' + escapeHtml(platform.name) + '" ' +
+          'style="width:' + sizePct + '%; height:' + sizePct + '%; max-width:' + sizePct + '%; max-height:' + sizePct + '%;">';
+      } else {
+        topEl.innerHTML =
+          '<div class="qr-empty-state">' +
+            '<p>Für <strong>' + escapeHtml(platform.name) + '</strong> wurde noch kein QR-Code-Bild hinterlegt.</p>' +
+            '<button type="button" class="qr-select-file-btn" id="qrModalSelectNowBtn">📂 Jetzt QR-Code-Bild wählen</button>' +
+          '</div>';
+        topEl.querySelector("#qrModalSelectNowBtn").addEventListener("click", () => {
+          triggerFileSelect(platformId);
+        });
+      }
+
+      modal.classList.add("open");
+    }
+
+    function stepQRPlatform(direction) {
+      if (!activePlatformId) return;
+      const allQrPlatforms = getAllQrPlatforms();
+      const currentIdx = allQrPlatforms.findIndex(p => p.id === activePlatformId);
+      if (currentIdx === -1 || allQrPlatforms.length === 0) return;
+      const nextIdx = (currentIdx + direction + allQrPlatforms.length) % allQrPlatforms.length;
+      openQRModal(allQrPlatforms[nextIdx].id);
+    }
+
+    document.getElementById("qrPrevBtn").addEventListener("click", () => stepQRPlatform(-1));
+    document.getElementById("qrNextBtn").addEventListener("click", () => stepQRPlatform(1));
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const qrModalEl = document.getElementById("qrModal");
+
+    qrModalEl.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    qrModalEl.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      const deltaX = e.changedTouches[0].clientX - touchStartX;
+      const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+      if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (deltaX < 0) {
+          stepQRPlatform(1);
+        } else {
+          stepQRPlatform(-1);
+        }
+      }
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (!qrModalEl.classList.contains("open")) return;
+      if (e.key === "ArrowLeft") stepQRPlatform(-1);
+      if (e.key === "ArrowRight") stepQRPlatform(1);
+      if (e.key === "Escape") qrModalEl.classList.remove("open");
+    });
+
+    document.getElementById("qrChangeImgBtn").addEventListener("click", () => {
+      if (activePlatformId) triggerFileSelect(activePlatformId);
+    });
+
+    document.getElementById("qrCloseModalBtn").addEventListener("click", () => {
+      qrModalEl.classList.remove("open");
+    });
+
+    // Navigation zwischen allen 3 Untermenüs
+    const tabMainBtn = document.getElementById('tabMainBtn');
+    const tabPlanBtn = document.getElementById('tabPlanBtn');
+    const tabQrBtn = document.getElementById('tabQrBtn');
+    const mainView = document.getElementById('mainView');
+    const planView = document.getElementById('planView');
+    const qrView = document.getElementById('qrView');
+
+    /* =====================================================================
+       BACKUP: Speichern / Laden + monatliche Erinnerung (wie im Finanzplaner)
+       ===================================================================== */
+    // Alle App-Daten liegen unter "routine_..."-Schlüsseln (inkl. QR-Bilder & Haken)
+    const BACKUP_DATA_PREFIX = "routine_";
+
+    function listBackupKeys() {
+      const keys = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i);
+        if (key && key.startsWith(BACKUP_DATA_PREFIX)) keys.push(key);
+      }
+      return keys;
+    }
+
+    function collectBackupData() {
+      const data = {};
+      try {
+        listBackupKeys().forEach(key => {
+          try {
+            data[key] = JSON.parse(window.localStorage.getItem(key));
+          } catch (e) {}
+        });
+      } catch (e) {}
+      Object.keys(memoryBackup).forEach(key => {
+        if (key.startsWith(BACKUP_DATA_PREFIX)) data[key] = memoryBackup[key];
+      });
+      // Aktuellen Stand immer mitsichern, auch wenn er nie geändert (und daher nie gespeichert) wurde
+      data[customSectionsStorageKey] = sectionsConfig;
+      data[workoutStorageKey] = workoutConfig;
+      data[qrStructureStorageKey] = qrStructure;
+      data[qrSizeStorageKey] = qrSizePercent;
+      data[editModeStorageKey] = editModeEnabled;
+      return data;
+    }
+
+    function exportData() {
+      const backup = {
+        app: "Tagesroutine",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: collectBackupData()
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tagesroutine-Backup-${dateStr(Date.now())}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      backupMeta.lastBackup = new Date().toISOString();
+      saveBackupMeta();
+      bannerTest = false;
+      renderBackupBanner();
+      renderBackupSettings();
+    }
+
+    function openBackupFile() {
+      const input = document.getElementById("backupFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    // Ersetzt alle "routine_..."-Daten durch die aus dem Backup und lädt die App neu
+    document.getElementById("backupFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        let backup = null;
+        try {
+          backup = JSON.parse(ev.target.result);
+        } catch (err) {}
+        if (!backup || backup.app !== "Tagesroutine" || !backup.data || typeof backup.data !== "object") {
+          alert("Ungültige Backup-Datei.");
+          return;
+        }
+        if (!confirm("Backup vom " + dateDe(backup.exportedAt) + " laden? Deine aktuellen Daten werden dabei ersetzt.")) return;
+
+        const previous = {};
+        try {
+          listBackupKeys().forEach(key => {
+            previous[key] = window.localStorage.getItem(key);
+            window.localStorage.removeItem(key);
+          });
+          Object.keys(backup.data).forEach(key => {
+            if (key.startsWith(BACKUP_DATA_PREFIX)) {
+              window.localStorage.setItem(key, JSON.stringify(backup.data[key]));
+            }
+          });
+        } catch (err) {
+          // Fehlgeschlagen (z. B. Speicher voll): alten Stand wiederherstellen
+          try {
+            listBackupKeys().forEach(key => window.localStorage.removeItem(key));
+            Object.keys(previous).forEach(key => window.localStorage.setItem(key, previous[key]));
+          } catch (e2) {}
+          alert("Backup konnte nicht geladen werden. Deine bisherigen Daten bleiben erhalten.");
+          return;
+        }
+        window.location.reload();
+      };
+      reader.readAsText(file);
+    });
+
+    /* Backup-Erinnerung (eigener Speicher, damit Backup-Dateien unverändert bleiben) */
+    const BACKUP_META_KEY = "tagesroutine_backup_meta";
+    let backupMeta = Object.assign({ reminderDay: 1, lastBackup: null, snooze: null }, safeGetJSON(BACKUP_META_KEY, {}));
+    let bannerTest = false;
+
+    function saveBackupMeta() {
+      safeSetJSON(BACKUP_META_KEY, backupMeta);
+    }
+
+    function dateStr(d) {
+      const x = new Date(d);
+      return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    }
+
+    function dateDe(d) {
+      return new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function daysAgo(d) {
+      const start = new Date(dateStr(d) + 'T00:00:00');
+      const today = new Date(dateStr(Date.now()) + 'T00:00:00');
+      const days = Math.round((today - start) / 86400000);
+      if (days <= 0) return 'heute';
+      if (days === 1) return 'gestern';
+      return `vor ${days} Tagen`;
+    }
+
+    // Seit wann ein Backup fällig ist: jeden Monat ab dem gewählten Tag
+    function backupDueSince() {
+      const now = new Date();
+      const day = backupMeta.reminderDay;
+      const due = new Date(now.getFullYear(), now.getMonth(), day);
+      return due > now ? new Date(now.getFullYear(), now.getMonth() - 1, day) : due;
+    }
+
+    function isBackupDue() {
+      if (!backupMeta.reminderDay) return false;
+      return !backupMeta.lastBackup || new Date(backupMeta.lastBackup) < backupDueSince();
+    }
+
+    function nextReminderText() {
+      if (!backupMeta.reminderDay) return 'Erinnerung ist ausgeschaltet.';
+      if (isBackupDue()) return '🔔 Ein Backup ist <b>jetzt fällig</b>.';
+      const now = new Date();
+      let next = new Date(now.getFullYear(), now.getMonth(), backupMeta.reminderDay);
+      if (next <= now) next = new Date(now.getFullYear(), now.getMonth() + 1, backupMeta.reminderDay);
+      return `Nächste Erinnerung: <b>${dateDe(next)}</b>`;
+    }
+
+    function renderBackupBanner() {
+      const el = document.getElementById('backupBanner');
+      const show = bannerTest || (isBackupDue() && backupMeta.snooze !== dateStr(Date.now()));
+      if (!show) { el.innerHTML = ''; return; }
+      el.innerHTML = `<div class="backup-banner" role="status">
+          <div class="bb-text">
+            <b>💾 Zeit für ein Backup${bannerTest ? ' (Test)' : ''}</b>
+            <span>${backupMeta.lastBackup ? 'Letztes: ' + dateDe(backupMeta.lastBackup) : 'Noch kein Backup gespeichert'}</span>
+          </div>
+          <div class="bb-btns">
+            <button type="button" class="bb-now" onclick="exportData()">Sichern</button>
+            <button type="button" class="bb-later" onclick="snoozeBackupBanner()">Später</button>
+          </div>
+        </div>`;
+    }
+
+    // "Später": Banner für heute ausblenden, morgen kommt es wieder
+    function snoozeBackupBanner() {
+      if (bannerTest) {
+        bannerTest = false;
+      } else {
+        backupMeta.snooze = dateStr(Date.now());
+        saveBackupMeta();
+      }
+      renderBackupBanner();
+    }
+
+    function testBackupBanner() {
+      bannerTest = true;
+      renderBackupBanner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // "Aus" (0) schaltet die Erinnerung ab, 1.–28. setzt den Tag
+    function setReminderDay(value) {
+      backupMeta.reminderDay = Number(value) || 0;
+      saveBackupMeta();
+      showSaveFeedback();
+      renderBackupBanner();
+      renderBackupSettings();
+    }
+
+    function renderBackupSettings() {
+      const el = document.getElementById('backupSettings');
+      if (!el) return;
+      const dayOptionsHtml = Array.from({ length: 28 }, (_, i) =>
+        `<option value="${i + 1}" ${backupMeta.reminderDay === i + 1 ? 'selected' : ''}>${i + 1}.</option>`
+      ).join('');
+
+      el.innerHTML = `
+        <div class="backup-row">
+          <button type="button" class="action-btn" onclick="exportData()">💾 Backup speichern</button>
+          <button type="button" class="action-btn" onclick="openBackupFile()">📂 Backup laden</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-label-group">
+            <div class="settings-title">🔔 Erinnern ab dem</div>
+            <div class="settings-sub">Tag im Monat, ab dem oben ein Banner ans Backup erinnert</div>
+          </div>
+          <select class="form-select" onchange="setReminderDay(this.value)">
+            <option value="0" ${backupMeta.reminderDay ? '' : 'selected'}>Aus</option>
+            ${dayOptionsHtml}
+          </select>
+        </div>
+        <div class="backup-status">
+          <div>${backupMeta.lastBackup ? `Letztes Backup: <b>${dateDe(backupMeta.lastBackup)}</b> (${daysAgo(backupMeta.lastBackup)})` : 'Noch kein Backup gespeichert.'}</div>
+          <div>${nextReminderText()}</div>
+        </div>
+        <button type="button" class="btn-test-banner" onclick="testBackupBanner()">🧪 Erinnerungs-Banner jetzt testen</button>`;
+    }
+
+    window.switchTab = function(target) {
+      editingItemId = null;
+      addingToSectionIdx = null;
+      addingQrGroup = null;
+      [tabMainBtn, tabPlanBtn, tabQrBtn].forEach(b => b.classList.remove('active'));
+      [mainView, planView, qrView].forEach(v => v.classList.remove('active'));
+
+      if (target === 'main') {
+        tabMainBtn.classList.add('active');
+        mainView.classList.add('active');
+        renderApp();
+      } else if (target === 'plan') {
+        tabPlanBtn.classList.add('active');
+        planView.classList.add('active');
+        renderPlanner();
+      } else if (target === 'qr') {
+        tabQrBtn.classList.add('active');
+        qrView.classList.add('active');
+        renderQRList();
+      }
+    };
+
+    // Setzt alle heutigen Haken zurück, AUSSER die 4 einzelnen Trainingstage
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('Möchtest du alle heutigen Haken zurücksetzen? (Die 4 Trainingstage bleiben erhalten)')) {
+        checkedState = {};
+        saveState();
+        renderApp();
+      }
+    });
+
+    // Initialer Start
+    renderDaySwitcher();
+    renderPlanner();
+    renderQRList();
+    renderApp();
+    renderBackupBanner();
+  </script>
+</body>
+</html>
