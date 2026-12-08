@@ -1198,6 +1198,122 @@
       color: var(--danger);
       border-color: rgba(248, 113, 113, 0.3);
     }
+
+    /* === ANSICHT-STANDARD v1 === */
+    /* Handy (unter 768 px) bleibt unverändert; alles hier greift erst ab Tablet-Breite bzw. mit Maus. */
+
+    /* Tablet (ab 768 px): Inhalt max. 720 px, Karten 2-spaltig, QR-Fenster mittig (max. 560 px) */
+    @media (min-width: 768px) {
+      body {
+        max-width: 720px;
+      }
+
+      /* Checkliste: Abschnitte als Zeitungsspalten (von oben nach unten), damit lange Abschnitte keine Lücken reißen */
+      #app {
+        column-count: 2;
+        column-gap: 14px;
+      }
+
+      #app .section {
+        break-inside: avoid;
+      }
+
+      #plannerSlots {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+
+      #plannerSlots .slot-card {
+        margin-bottom: 0;
+      }
+
+      .qr-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+
+      /* Eingabefeld "+ QR-Code" nimmt die ganze Zeile ein */
+      .qr-list > .qr-add-inline-box {
+        grid-column: 1 / -1;
+      }
+
+      .qr-fullscreen-modal {
+        background: rgba(0, 0, 0, 0.75);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .qr-fullscreen-modal .qr-modal-top,
+      .qr-fullscreen-modal .qr-modal-bottom {
+        width: 100%;
+        max-width: 560px;
+      }
+
+      .qr-fullscreen-modal .qr-modal-top {
+        height: calc(85vh * 2 / 3);
+        border-radius: 16px 16px 0 0;
+      }
+
+      .qr-fullscreen-modal .qr-modal-bottom {
+        height: calc(85vh / 3);
+        border-radius: 0 0 16px 16px;
+      }
+    }
+
+    /* PC (ab 1100 px): Inhalt max. 1040 px mit 24 px Rand, Checkliste & QR-Codes 3-spaltig, QR-Fenster max. 640 px */
+    @media (min-width: 1100px) {
+      body {
+        max-width: 1040px;
+        padding: 24px 24px 50px;
+      }
+
+      #backupBanner {
+        margin: -24px -24px 12px;
+      }
+
+      #app {
+        column-count: 3;
+      }
+
+      .qr-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .qr-fullscreen-modal .qr-modal-top,
+      .qr-fullscreen-modal .qr-modal-bottom {
+        max-width: 640px;
+      }
+    }
+
+    /* Mit Maus: Hover-Effekte */
+    @media (hover: hover) and (pointer: fine) {
+      .nav-tab:not(.active):hover,
+      .day-btn:not(.active):hover {
+        background: var(--card-hover);
+        color: var(--text);
+      }
+
+      .section:hover,
+      .slot-card:hover {
+        border-color: #475569;
+      }
+
+      .qr-platform-btn:hover,
+      .qr-step-btn:hover,
+      .qr-modal-btn:not(.close-btn):hover,
+      button.action-btn:not(.primary):hover {
+        background: var(--card-hover);
+      }
+
+      button.action-btn.primary:hover,
+      .qr-modal-btn.close-btn:hover {
+        filter: brightness(1.08);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1669,8 +1785,7 @@
       } else if (activeDrag.scope === 'qrSingle') {
         const targetRow = elemBelow.closest('.qr-single-draggable:not(.dragging-floating)');
         if (targetRow && targetRow.parentNode) {
-          const rect = targetRow.getBoundingClientRect();
-          const isAfter = clientY > rect.top + rect.height / 2;
+          const isAfter = isAfterTarget(targetRow, clientX, clientY);
           targetRow.parentNode.insertBefore(
             activeDrag.placeholder,
             isAfter ? targetRow.nextSibling : targetRow
@@ -1685,8 +1800,7 @@
       } else if (activeDrag.scope === 'qrApp') {
         const targetCard = elemBelow.closest('.qr-app-draggable:not(.dragging-floating)');
         if (targetCard && targetCard.parentNode) {
-          const rect = targetCard.getBoundingClientRect();
-          const isAfter = clientY > rect.top + rect.height / 2;
+          const isAfter = isAfterTarget(targetCard, clientX, clientY);
           targetCard.parentNode.insertBefore(
             activeDrag.placeholder,
             isAfter ? targetCard.nextSibling : targetCard
@@ -1699,6 +1813,16 @@
           targetList.appendChild(activeDrag.placeholder);
         }
       }
+    }
+
+    // Einfügen vor/nach dem Ziel: in mehrspaltigen QR-Rastern (Tablet/PC) nach links/rechts, sonst nach oben/unten
+    function isAfterTarget(targetEl, clientX, clientY) {
+      const rect = targetEl.getBoundingClientRect();
+      const columns = getComputedStyle(targetEl.parentNode).gridTemplateColumns;
+      const isMultiColumn = columns && columns !== 'none' && columns.trim().split(/\s+/).length > 1;
+      return isMultiColumn
+        ? clientX > rect.left + rect.width / 2
+        : clientY > rect.top + rect.height / 2;
     }
 
     function endDrag() {
@@ -2589,6 +2713,11 @@
 
     document.getElementById("qrCloseModalBtn").addEventListener("click", () => {
       qrModalEl.classList.remove("open");
+    });
+
+    // Tablet/PC: Klick auf den dunklen Hintergrund neben dem Fenster schließt es (am Handy gibt es keinen freien Hintergrund)
+    qrModalEl.addEventListener("click", (e) => {
+      if (e.target === qrModalEl) qrModalEl.classList.remove("open");
     });
 
     // Navigation zwischen allen 3 Untermenüs
