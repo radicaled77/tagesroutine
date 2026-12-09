@@ -895,6 +895,35 @@
       color: var(--accent);
     }
 
+    /* Optionaler In-App-Code: wird nach dem Installieren in der App gescannt (volle Breite unter Android | iOS) */
+    .qr-inapp-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .qr-inapp-row .qr-os-btn {
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .qr-os-hint {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .qr-inapp-add-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
     .qr-add-inline-box {
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid var(--accent);
@@ -1560,6 +1589,7 @@
       (qrStructure.clubApps || []).forEach(group => {
         if (group.android) list.push(group.android);
         if (group.ios) list.push(group.ios);
+        if (group.inApp) list.push(group.inApp);
       });
       return list;
     }
@@ -2382,6 +2412,27 @@
 
       const osBtnClass = 'qr-os-btn' + (!editModeEnabled ? ' centered-os-btn' : '');
 
+      // Optionaler dritter QR-Code (group.inApp): wird nach dem Installieren in der App gescannt
+      let inAppHtml = '';
+      if (group.inApp) {
+        const hasInApp = !!qrImages[group.inApp.id];
+        inAppHtml =
+          '<div class="qr-inapp-row">' +
+            '<button type="button" class="' + osBtnClass + '" data-open="' + group.inApp.id + '">' +
+              '<span class="qr-os-title"><span class="qr-os-icon">🔑</span><span>In-App-Code</span></span>' +
+              (editModeEnabled
+                ? '<span class="qr-os-status ' + (hasInApp ? 'ready' : '') + '">' + (hasInApp ? '✔ QR bereit' : '📂 Wählen') + '</span>'
+                : '<span class="qr-os-hint">Nach dem Installieren in der App scannen</span>') +
+            '</button>' +
+            (editModeEnabled ? '<button type="button" class="qr-delete-mini-btn qr-inapp-delete" title="In-App-Code löschen">✕</button>' : '') +
+          '</div>';
+      } else if (editModeEnabled) {
+        inAppHtml =
+          '<div class="qr-inapp-row">' +
+            '<button type="button" class="qr-inapp-add-btn">+ In-App-Code (nach dem Installieren scannen)</button>' +
+          '</div>';
+      }
+
       card.innerHTML =
         '<div class="qr-split-header">' +
           '<div class="qr-split-header-left">' +
@@ -2404,7 +2455,8 @@
               iosStatusHtml +
             '</button>' +
           '</div>' +
-        '</div>';
+        '</div>' +
+        inAppHtml;
 
       card.querySelectorAll("[data-open]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2424,7 +2476,35 @@
             if (confirm('Möchtest du „' + group.title + '“ (Android & iOS) wirklich löschen?')) {
               delete qrImages[group.android.id];
               delete qrImages[group.ios.id];
+              if (group.inApp) delete qrImages[group.inApp.id];
               qrStructure.clubApps.splice(itemIdx, 1);
+              saveQrStructure();
+              saveQrImages();
+            }
+          });
+        }
+
+        const addInAppBtn = card.querySelector(".qr-inapp-add-btn");
+        if (addInAppBtn) {
+          addInAppBtn.addEventListener("click", () => {
+            group.inApp = {
+              id: "app_inapp_" + Date.now(),
+              name: group.title + " (In-App-Code)",
+              category: group.title,
+              color: "#10b981",
+              icon: "🔑"
+            };
+            saveQrStructure();
+            renderQRList();
+          });
+        }
+
+        const delInAppBtn = card.querySelector(".qr-inapp-delete");
+        if (delInAppBtn) {
+          delInAppBtn.addEventListener("click", () => {
+            if (confirm('Möchtest du den In-App-Code von „' + group.title + '“ wirklich löschen?')) {
+              delete qrImages[group.inApp.id];
+              delete group.inApp;
               saveQrStructure();
               saveQrImages();
             }
